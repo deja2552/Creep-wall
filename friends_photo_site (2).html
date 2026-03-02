@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creep Wall</title>
+<style>
+body{
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background:#0f0f14;
+  color:#e6e6e6;
+  margin:0;
+}
+header{
+  background:#16161d;
+  padding:20px;
+  text-align:center;
+  font-size:28px;
+  letter-spacing:2px;
+  border-bottom:1px solid #2a2a35;
+}
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:30px 20px;
+}
+.admin-panel{
+  background:#1c1c25;
+  padding:20px;
+  border-radius:8px;
+  margin-bottom:30px;
+  border:1px solid #2a2a35;
+}
+.admin-panel h3{
+  margin-top:0;
+}
+input, textarea{
+  width:100%;
+  margin-top:8px;
+  margin-bottom:15px;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #333;
+  background:#111;
+  color:#fff;
+}
+button{
+  background:#2f2f3d;
+  border:1px solid #444;
+  padding:10px 16px;
+  border-radius:6px;
+  color:#fff;
+  cursor:pointer;
+}
+button:hover{
+  background:#3a3a4d;
+}
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+  gap:20px;
+}
+.card{
+  background:#1a1a22;
+  border-radius:8px;
+  overflow:hidden;
+  border:1px solid #2a2a35;
+}
+.card img{
+  width:100%;
+  height:250px;
+  object-fit:cover;
+}
+.card-content{
+  padding:15px;
+}
+.card-title{
+  font-weight:bold;
+  margin-bottom:8px;
+  font-size:16px;
+}
+.card-desc{
+  font-size:14px;
+  color:#bdbdbd;
+}
+.hidden{
+  display:none;
+}
+footer{
+  text-align:center;
+  padding:20px;
+  color:#777;
+  font-size:12px;
+  border-top:1px solid #2a2a35;
+  margin-top:40px;
+}
+</style>
+</head>
+<body>
+
+<header>CREEP WALL</header>
+
+<div class="container">
+
+<!-- Admin Login -->
+<div class="admin-panel" id="loginPanel">
+<h3>Admin Access</h3>
+<input type="password" id="adminPassword" placeholder="Enter admin password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- Admin Post Panel -->
+<div class="admin-panel hidden" id="postPanel">
+<h3>New Entry</h3>
+<input id="title" placeholder="Title">
+<textarea id="desc" placeholder="Description"></textarea>
+<input type="file" id="image" accept="image/*">
+<button onclick="addPost()">Publish</button>
+<button onclick="logout()" style="margin-left:10px;">Logout</button>
+</div>
+
+<!-- Gallery -->
+<div class="gallery" id="gallery"></div>
+
+</div>
+
+<footer>
+Creep Wall • Private Archive
+</footer>
+
+<script>
+
+// CHANGE THIS PASSWORD
+const ADMIN_PASSWORD = "changeme123";
+
+let posts = JSON.parse(localStorage.getItem("creepPosts") || "[]");
+
+function save(){
+  localStorage.setItem("creepPosts", JSON.stringify(posts));
+}
+
+function render(){
+  const gallery = document.getElementById("gallery");
+  gallery.innerHTML = "";
+  posts.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <img src="${p.image}">
+      <div class="card-content">
+        <div class="card-title">${p.title}</div>
+        <div class="card-desc">${p.desc}</div>
+      </div>
+    `;
+    gallery.appendChild(card);
+  });
+}
+
+function login(){
+  const input = document.getElementById("adminPassword").value;
+  if(input === ADMIN_PASSWORD){
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("postPanel").classList.remove("hidden");
+  } else {
+    alert("Incorrect password");
+  }
+}
+
+function logout(){
+  document.getElementById("postPanel").classList.add("hidden");
+  document.getElementById("loginPanel").classList.remove("hidden");
+}
+
+function addPost(){
+  const title = document.getElementById("title").value;
+  const desc = document.getElementById("desc").value;
+  const file = document.getElementById("image").files[0];
+  if(!file) return alert("Please select an image");
+
+  const reader = new FileReader();
+  reader.onload = function(){
+    posts.unshift({title, desc, image: reader.result});
+    save();
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+render();
+
+</script>
+
+</body>
+</html>
